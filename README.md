@@ -35,3 +35,10 @@ K-Means Clustering is used to group customers based on their purchasing behavior
 
 ## Objective
 To improve customer retention and support data-driven business decisions through customer behavior analysis and machine learning.
+## Live Demo
+
+[View NextGen CRM Dashboard](https://vaishnavitirnagarwar.github.io/NextGen-CRM-Customer-Relationship-Management/)
+
+## Dashboard Preview
+
+![NextGen CRM Dashboard](screenshots/dashboard.png)
