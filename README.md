@@ -41,4 +41,4 @@ To improve customer retention and support data-driven business decisions through
 
 ## Dashboard Preview
 
-![NextGen CRM Dashboard](screenshots/dashboard.png)
+![NextGen CRM Dashboard](dashboard.png)
