@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NextGen CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#14202e;--mu:#6b7a90;--bd:#e2e8f0;--ac:#2563eb;--sb:#111c2d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1320;--sf:#142033;--tx:#e6edf5;--mu:#8fa1b5;--bd:#25354b;--sb:#0a111c}}
+:root[data-theme="dark"]{--bg:#0b1320;--sf:#142033;--tx:#e6edf5;--mu:#8fa1b5;--bd:#25354b;--sb:#0a111c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:flex;min-height:100vh}
+.sb{width:210px;background:var(--sb);color:#cbd5e1;padding:16px 10px;flex-shrink:0;position:sticky;top:0;height:100vh}
+.logo{color:#fff;font-weight:800;font-size:17px;padding:4px 10px 18px}.logo b{color:#60a5fa}
+.nv{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:14px;margin-bottom:2px}
+.nv:hover{background:#1c2b42}.nv.on{background:#1e3a8a;color:#fff}
+.mn{flex:1;min-width:0;padding:16px 20px}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+h2{margin:0;font-size:22px}.mu{color:var(--mu)}
+input,select{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:8px 10px}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer}button.s{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.k4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.card h4{margin:0 0 8px;font-size:14px}.l{font-size:12px;color:var(--mu)}.v{font-size:26px;font-weight:800;margin:2px 0}
+.up{color:#16a34a;font-size:12px;font-weight:700}.dn{color:#dc2626;font-size:12px;font-weight:700}
+.g{display:grid;gap:12px;margin-bottom:12px}.g2{grid-template-columns:2fr 1fr}.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+@media(max-width:800px){.sb{display:none}.g2{grid-template-columns:1fr}}
+.sp{height:48px}.ch{height:280px}.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--bd)}th{font-size:11px;color:var(--mu);text-transform:uppercase}
+.tg{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--bd)}.HIGH,.CRITICAL{color:#dc2626}.MEDIUM{color:#d97706}.LOW{color:#16a34a}
+.fn{margin:7px 0}.fn div{height:30px;border-radius:6px;color:#fff;font-weight:700;display:flex;align-items:center;padding:0 10px;min-width:70px;font-size:13px}
+.av{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#dbeafe;color:#1e3a8a;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-right:8px}
+.act{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.hid{display:none}
+</style></head><body><div class="app">
+<nav class="sb"><div class="logo">NextGen <b>CRM</b></div><div id="nav"></div></nav>
+<main class="mn">
+<div class="top"><div><h2 id="ttl">Dashboard Overview</h2><div class="mu" id="msg">Load the Online Retail file or the sample data to begin.</div></div>
+<div class="bar"><input id="gs" placeholder="Search customer ID ↵"><input type="file" id="f" accept=".csv,.xlsx,.xls"><button class="b" id="demo">Sample data</button><label><input type="checkbox" id="auto"> Auto-execute HIGH</label></div></div>
+<div id="app" class="hid">
+<section id="p0"><div class="k4" id="kp"></div>
+<div class="g g2"><div class="card"><h4>Revenue performance (monthly)</h4><div class="ch"><canvas id="c1"></canvas></div></div><div class="card"><h4>Retention health</h4><div class="ch"><canvas id="c2"></canvas></div></div></div>
+<div class="g g3"><div class="card"><h4>Action pipeline</h4><div id="fn"></div></div><div class="card"><h4>Top customers</h4><div class="sc" id="lb"></div></div></div></section>
+<section id="p1" class="hid"><div class="k4" id="sk"></div>
+<div class="g g3"><div class="card"><h4>Cluster distribution</h4><div class="ch"><canvas id="c3"></canvas></div></div><div class="card"><h4>Cluster overview (Recency vs Spend)</h4><div class="ch"><canvas id="c4"></canvas></div></div><div class="card"><h4>Cluster profiles (index, max=100)</h4><div class="ch"><canvas id="c5"></canvas></div></div></div>
+<div class="card"><h4>Insights</h4><div class="sc" id="ins"></div></div></section>
+<section id="p2" class="hid"><div class="card" style="margin-bottom:12px"><div class="bar"><input id="cid" placeholder="Customer ID"></div><div id="c360"></div></div>
+<div class="card"><div class="bar"><select id="fr"><option value="">All risk</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select><input id="fs" placeholder="ID contains"><button class="b s" id="dl1">Download CSV</button><span class="mu" id="cnt"></span></div><div class="sc" id="qt"></div></div></section>
+<section id="p3" class="hid"><p class="mu">Eligible HIGH/MEDIUM actions (top 30). Execution is simulated and logged; no emails are sent.</p><div id="ac"></div></section>
+<section id="p4" class="hid"><div class="card"><button class="b s" id="dl2">Download audit CSV</button><div class="sc" id="hs"></div></div></section>
+</div></main></div>
+<script>
+const $=s=>document.querySelector(s),DAY=864e5,PAL=['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6'];
+let C=[],log=[],done=new Set(),ch={},MO=new Map(),SIL=0,CL=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return s[l]+(s[h]-s[l])*(i-l)};
+const cl=x=>Math.min(1,Math.max(0,x)),gbp=n=>'£'+Math.round(n).toLocaleString(),sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>a.length?sum(a)/a.length:0;
+function kmeans(X,k){let s=7;const R=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296,d2=(a,b)=>a.reduce((t,v,i)=>t+(v-b[i])**2,0);
+ let c=[X[Math.floor(R()*X.length)]];
+ while(c.length<k){const d=X.map(x=>Math.min(...c.map(y=>d2(x,y)))),t=R()*sum(d);let a=0,j=0;for(;j<d.length-1;j++){a+=d[j];if(a>=t)break}c.push(X[j])}
+ let L=[];for(let it=0;it<40;it++){L=X.map(x=>{let b=0,bd=1e18;c.forEach((y,i)=>{const d=d2(x,y);if(d<bd){bd=d;b=i}});return b});
+  c=c.map((y,i)=>{const m=X.filter((_,j)=>L[j]===i);return m.length?y.map((_,d)=>avg(m.map(p=>p[d]))):y})}
+ return{L,c,d2}}
+function build(rows){
+ const m=new Map();let ref=0;MO=new Map();
+ for(const r of rows){let id=r.CustomerID;if(id==null||id==='')continue;id=String(id).replace(/\.0$/,'');
+  const t=new Date(r.InvoiceDate).getTime(),qt=+r.Quantity,up=+r.UnitPrice;if(isNaN(t)||!(qt>0)||!(up>=0))continue;
+  let c=m.get(id);if(!c){c={CustomerID:id,inv:new Set(),s:0,last:0,first:1e18,dt:new Set()};m.set(id,c)}
+  c.inv.add(r.InvoiceNo);c.s+=qt*up;c.last=Math.max(c.last,t);c.first=Math.min(c.first,t);c.dt.add(t);ref=Math.max(ref,t);
+  const k=new Date(t).toISOString().slice(0,7);let o=MO.get(k);if(!o){o={rev:0,inv:new Set(),cu:new Set()};MO.set(k,o)}o.rev+=qt*up;o.inv.add(r.InvoiceNo);o.cu.add(id)}
+ if(!m.size)throw new Error('No valid transactions. Check column names.');
+ const F=[...m.values()].map(c=>{const d=[...c.dt].sort((a,b)=>a-b),g=[];for(let i=1;i<d.length;i++)g.push(Math.floor((d[i]-d[i-1])/DAY));
+  return{CustomerID:c.CustomerID,PurchaseFrequency:c.inv.size,TotalSpend:c.s,Recency:Math.max(0,Math.floor((ref-c.last)/DAY)),AvgGap:avg(g),AOV:c.s/c.inv.size}});
+ const p=k=>Math.max(q(F.map(f=>f[k]),.95),1),pr=p('Recency'),pf=p('PurchaseFrequency'),ps=p('TotalSpend'),pg=p('AvgGap');
+ F.forEach(f=>{f.ChurnRiskScore=cl(.45*cl(f.Recency/pr)+.25*(1-cl(f.PurchaseFrequency/pf))+.15*(1-cl(f.TotalSpend/ps))+.15*cl(f.AvgGap/pg));const s=f.ChurnRiskScore;f.ChurnRisk=s<=.33?'LOW':s<=.66?'MEDIUM':'HIGH'});
+ const sp=F.map(f=>f.TotalSpend),s2=q(sp,.66),fq=q(F.map(f=>f.PurchaseFrequency),.66),rq=q(F.map(f=>f.Recency),.66),vr=Math.max(q(sp,.75),1);
+ F.forEach(f=>{f.Segment=f.TotalSpend>=s2&&f.PurchaseFrequency>=fq?'VIP / Loyal':f.Recency>rq?'At-Risk / Occasional':f.PurchaseFrequency>=fq?'Loyal Regular':'Average Customer';
+  const r=f.ChurnRiskScore;f.Score=Math.min(100,100*(.65*r+.35*Math.min(f.TotalSpend/vr,1)));
+  const set=(a,pri,why,el,o)=>Object.assign(f,{Action:a,Channel:el||o?'Email':'Dashboard',Priority:pri,Reason:why,Eligible:el,Offer:o});
+  if(r>=.72&&f.Segment==='VIP / Loyal')set('Personalized VIP retention offer','CRITICAL','High churn risk with high value and strong history.',true,15);
+  else if(r>=.72)set('Re-engagement campaign + offer','HIGH',`High inactivity risk (${f.Recency} days since last purchase).`,true,10);
+  else if(r>=.5&&f.PurchaseFrequency>=3)set('Loyalty reward','MEDIUM','Engaged but showing risk; loyalty nudge.',true,5);
+  else if(r>=.35)set('Personalized product recommendation','MEDIUM','Moderate risk; relevance over discount.',false,0);
+  else set('Continue normal engagement','LOW','No urgent retention problem.',false,0)});
+ // K-Means (RFM, log-scaled, standardized)
+ const raw=F.map(f=>[Math.log1p(f.Recency),Math.log1p(f.PurchaseFrequency),Math.log1p(f.TotalSpend)]),mu=[0,1,2].map(d=>avg(raw.map(x=>x[d]))),sd=[0,1,2].map(d=>Math.sqrt(avg(raw.map(x=>(x[d]-mu[d])**2)))||1);
+ const X=raw.map(x=>x.map((v,d)=>(v-mu[d])/sd[d])),K=Math.min(4,F.length),km=kmeans(X,K);
+ const order=km.c.map((c,i)=>[c[1]+c[2]-c[0],i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),NM=['Champions','Loyal','Potential','At-Risk'];
+ F.forEach((f,i)=>f.Cluster=NM[order.indexOf(km.L[i])]);CL=NM.slice(0,K);
+ const idx=[];for(let i=0;i<X.length;i+=Math.ceil(X.length/500))idx.push(i);let ss=[];
+ idx.forEach(i=>{const dm={};idx.forEach(j=>{if(j!==i){(dm[km.L[j]]=dm[km.L[j]]||[]).push(Math.sqrt(km.d2(X[i],X[j])))}});
+  const a=avg(dm[km.L[i]]||[0]),b=Math.min(...Object.keys(dm).filter(k=>+k!==km.L[i]).map(k=>avg(dm[k])));if(isFinite(b))ss.push((b-a)/Math.max(a,b))});SIL=avg(ss);
+ return F}
+function demo(){let s=42;const R=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296,rows=[],t0=Date.UTC(2011,0,1);let inv=1000;
+ for(let c=0;c<500;c++){const lp=R()<.4,span=lp?R()*200:365,n=1+Math.floor(R()*R()*14),b=1+R()*30;
+  for(let i=0;i<n;i++){const d=new Date(t0+Math.floor(R()*span)*DAY);inv++;for(let k=0,l=1+Math.floor(R()*4);k<l;k++)rows.push({CustomerID:12000+c,InvoiceNo:'INV'+inv,InvoiceDate:d,Quantity:1+Math.floor(R()*12),UnitPrice:+(b*(.5+R())).toFixed(2)})}}
+ return rows}
+const tag=v=>`<span class="tg ${esc(v)}">${esc(v)}</span>`;
+function tbl(el,cols,rows,max=200){$(el).innerHTML='<table><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>'+rows.slice(0,max).map(r=>'<tr>'+cols.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table>'+(rows.length>max?`<p class="mu">Showing ${max} of ${rows.length}</p>`:'')}
+const RC=[['Customer',r=>esc(r.CustomerID)],['Cluster',r=>esc(r.Cluster)],['Risk',r=>tag(r.ChurnRisk)],['Score',r=>r.Score.toFixed(0)],['Spend',r=>gbp(r.TotalSpend)],['Recency',r=>r.Recency+'d'],['Action',r=>esc(r.Action)],['Priority',r=>tag(r.Priority)]];
+function chart(id,cfg){ch[id]?.destroy();Chart.defaults.color=getComputedStyle(document.body).color;Chart.defaults.maintainAspectRatio=false;ch[id]=new Chart($('#'+id),cfg)}
+function csv(rows){if(!rows.length)return'';const k=Object.keys(rows[0]);return k.join(',')+'\n'+rows.map(r=>k.map(x=>'"'+String(r[x]).replace(/"/g,'""')+'"').join(',')).join('\n')}
+function save(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=n;a.click()}
+function execute(c,mode){if(done.has(c.CustomerID))return;done.add(c.CustomerID);log.push({Timestamp:new Date().toLocaleString(),CustomerID:c.CustomerID,Risk:c.ChurnRisk,Priority:c.Priority,Action:c.Action,Channel:c.Channel,Status:mode==='Automation'?'AUTO-EXECUTED':'EXECUTED',Mode:mode})}
+function render(){
+ if($('#auto').checked)C.filter(c=>c.Eligible&&c.ChurnRisk==='HIGH').forEach(c=>execute(c,'Automation'));
+ const ks=[...MO.keys()].sort(),M=ks.map(k=>MO.get(k)),rev=M.map(m=>m.rev),ord=M.map(m=>m.inv.size),cu=M.map(m=>m.cu.size),av=M.map((m,i)=>m.rev/Math.max(1,ord[i]));
+ const hi=C.filter(c=>c.ChurnRisk==='HIGH'),act=C.filter(c=>c.ChurnRisk!=='HIGH').length;
+ const pc=a=>{if(a.length<2||!a[a.length-2])return'';const d=(a[a.length-1]/a[a.length-2]-1)*100;return`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)}% vs prev month</span>`};
+ const K=[['Total revenue',gbp(sum(rev)),rev],['Orders',sum(ord).toLocaleString(),ord],['Active customers (last month)',(cu[cu.length-1]||0).toLocaleString(),cu],['Avg order value',gbp(sum(rev)/Math.max(1,sum(ord))),av]];
+ $('#kp').innerHTML=K.map((k,i)=>`<div class="card"><div class="l">${k[0]}</div><div class="v">${k[1]}</div>${pc(k[2])}<div class="sp"><canvas id="sp${i}"></canvas></div></div>`).join('');
+ K.forEach((k,i)=>chart('sp'+i,{type:'line',data:{labels:ks,datasets:[{data:k[2],borderColor:PAL[i],borderWidth:2,pointRadius:0,tension:.4,fill:true,backgroundColor:PAL[i]+'22'}]},options:{plugins:{legend:{display:false},tooltip:{enabled:true}},scales:{x:{display:false},y:{display:false}}}}));
+ const ma=rev.map((_,i)=>avg(rev.slice(Math.max(0,i-2),i+1)));
+ chart('c1',{type:'line',data:{labels:ks,datasets:[{label:'Revenue',data:rev,borderColor:'#2563eb',backgroundColor:'#2563eb22',fill:true,tension:.35},{label:'3-mo average',data:ma,borderColor:'#9ca3af',borderDash:[5,4],pointRadius:0,tension:.35}]},options:{scales:{y:{ticks:{callback:v=>'£'+v/1000+'k'}}}}});
+ const rk=['LOW','MEDIUM','HIGH'].map(r=>C.filter(c=>c.ChurnRisk===r).length);
+ chart('c2',{type:'doughnut',data:{labels:['Healthy (low)','Watch (medium)','Churn risk (high)'],datasets:[{data:rk,backgroundColor:['#10b981','#f59e0b','#ef4444']}]},options:{cutout:'62%',plugins:{legend:{position:'bottom'}}}});
+ const el=C.filter(c=>c.Eligible),n=C.length,fs=[['All customers',n,'#2563eb'],['At risk (MED/HIGH)',C.filter(c=>c.ChurnRisk!=='LOW').length,'#10b981'],['Action-eligible',el.length,'#f59e0b'],['Executed',log.length,'#ef4444']];
+ $('#fn').innerHTML=fs.map(f=>`<div class="fn"><div style="width:${Math.max(12,f[1]/n*100)}%;background:${f[2]}">${f[1].toLocaleString()}</div><span class="l">${f[0]}</span></div>`).join('')+`<p class="mu">Spend at risk: <b>${gbp(sum(hi.map(c=>c.TotalSpend)))}</b> across ${hi.length} high-risk customers</p>`;
+ const top=[...C].sort((a,b)=>b.TotalSpend-a.TotalSpend);
+ tbl('#lb',[['Customer',r=>`<span class="av">${esc(String(r.CustomerID).slice(-2))}</span>${esc(r.CustomerID)}`],['Spend',r=>gbp(r.TotalSpend)],['Risk',r=>tag(r.ChurnRisk)]],top,6);
+ // segments
+ const G=CL.map(n=>C.filter(c=>c.Cluster===n)),tr=sum(C.map(c=>c.TotalSpend));
+ $('#sk').innerHTML=[['Total customers',n.toLocaleString()],['Clusters (K-Means)',CL.length],['Avg spending',gbp(tr/n)],['Silhouette score',SIL.toFixed(2)]].map(k=>`<div class="card"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('');
+ chart('c3',{type:'pie',data:{labels:CL,datasets:[{data:G.map(g=>g.length),backgroundColor:PAL}]},options:{plugins:{legend:{position:'bottom'}}}});
+ chart('c4',{type:'scatter',data:{datasets:CL.map((c,i)=>({label:c,backgroundColor:PAL[i]+'aa',pointRadius:3,data:G[i].map(x=>({x:x.Recency,y:x.TotalSpend}))}))},options:{scales:{x:{title:{display:true,text:'Recency (days)'}},y:{type:'logarithmic',title:{display:true,text:'Spend £ (log)'}}},plugins:{legend:{position:'bottom'}}}});
+ const mt=['Recency','PurchaseFrequency','TotalSpend'],mx=mt.map(m=>Math.max(...G.map(g=>avg(g.map(c=>c[m])))));
+ chart('c5',{type:'bar',data:{labels:CL,datasets:['Recency','Frequency','Spend'].map((l,j)=>({label:l,backgroundColor:PAL[j],data:G.map(g=>avg(g.map(c=>c[mt[j]]))/mx[j]*100)}))},options:{plugins:{legend:{position:'bottom'}}}});
+ const PL={Champions:'Reward and upsell',Loyal:'Loyalty perks',Potential:'Nurture with product recommendations','At-Risk':'Win-back offers'};
+ tbl('#ins',[['Cluster',r=>`<b>${r[0]}</b>`],['Customers',r=>r[1].length],['Revenue share',r=>(sum(r[1].map(c=>c.TotalSpend))/tr*100).toFixed(1)+'%'],['Avg spend',r=>gbp(avg(r[1].map(c=>c.TotalSpend)))],['Avg orders',r=>avg(r[1].map(c=>c.PurchaseFrequency)).toFixed(1)],['Avg recency',r=>avg(r[1].map(c=>c.Recency)).toFixed(0)+'d'],['Suggested play',r=>PL[r[0]]]],CL.map((c,i)=>[c,G[i]]));
+ if(!$('#cid').value)$('#cid').value=top[0].CustomerID;
+ c360();queue();actions();hist()}
+function c360(){const c=C.find(x=>x.CustomerID===$('#cid').value.trim());if(!c){$('#c360').innerHTML='<p class="mu">Customer not found.</p>';return}
+ const m=[['Cluster',c.Cluster],['Segment',c.Segment],['Risk',c.ChurnRisk+' ('+(c.ChurnRiskScore*100).toFixed(0)+'%)'],['Spend',gbp(c.TotalSpend)],['Orders',c.PurchaseFrequency],['Recency',c.Recency+' days'],['Avg order',gbp(c.AOV)]];
+ $('#c360').innerHTML=`<div class="k4" style="margin-top:10px">${m.map(x=>`<div class="card"><div class="l">${x[0]}</div><div class="v" style="font-size:18px">${esc(x[1])}</div></div>`).join('')}</div><b>🎯 ${esc(c.Action)}</b><p>${esc(c.Reason)}</p><p class="mu">Channel: ${esc(c.Channel)} • Priority: ${esc(c.Priority)} • Auto-eligible: ${c.Eligible?'Yes':'No'}${c.Offer?' • Offer: '+c.Offer+'%':''}</p>`}
+function queue(){const r=$('#fr').value,s=$('#fs').value.toLowerCase(),v=C.filter(c=>(!r||c.ChurnRisk===r)&&c.CustomerID.toLowerCase().includes(s)).sort((a,b)=>b.Score-a.Score);$('#cnt').textContent=v.length+' customers';tbl('#qt',RC,v);return v}
+function actions(){const v=C.filter(c=>c.Eligible&&c.ChurnRisk!=='LOW').sort((a,b)=>b.Score-a.Score).slice(0,30);
+ $('#ac').innerHTML=v.length?v.map(c=>`<div class="card act"><div><b>Customer ${esc(c.CustomerID)}</b> ${tag(c.Priority)}<div>${esc(c.Action)}</div><div class="mu">${esc(c.Reason)}</div></div>${done.has(c.CustomerID)?'<b class="LOW">✓ Executed</b>':`<button class="b" data-id="${esc(c.CustomerID)}">⚡ Execute</button>`}</div>`).join(''):'<p class="mu">No actions waiting.</p>'}
+function hist(){const k=['Timestamp','CustomerID','Risk','Priority','Action','Channel','Status','Mode'];tbl('#hs',k.map(x=>[x,r=>esc(r[x])]),[...log].reverse())}
+const PG=['Dashboard Overview','Customer Segmentation','Customers','Action Center','Action History'];
+function go(i){PG.forEach((_,j)=>{$('#p'+j).classList.toggle('hid',i!==j);$('#nav').children[j].classList.toggle('on',i===j)});$('#ttl').textContent=PG[i];Object.values(ch).forEach(c=>c.resize())}
+PG.forEach((n,i)=>{const b=document.createElement('button');b.className='nv';b.textContent=['📊 ','🧩 ','👤 ','⚡ ','📜 '][i]+n.replace(' Overview','').replace('Customer Segmentation','Segments');b.onclick=()=>go(i);$('#nav').appendChild(b)});go(0);
+function load(rows,l){try{C=build(rows);log=[];done=new Set();$('#app').classList.remove('hid');$('#msg').textContent=l+' • '+C.length+' customers';$('#cid').value='';render()}catch(e){$('#msg').textContent='Error: '+e.message}}
+$('#demo').onclick=()=>load(demo(),'Sample data');
+$('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#msg').textContent='Reading file…';try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});load(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]),f.name)}catch(x){$('#msg').textContent='Could not read file: '+x.message}};
+$('#auto').onchange=()=>C.length&&render();$('#cid').oninput=c360;$('#fr').onchange=queue;$('#fs').oninput=queue;
+$('#gs').onkeydown=e=>{if(e.key==='Enter'&&C.length){$('#cid').value=e.target.value;c360();go(2)}};
+$('#ac').onclick=e=>{const id=e.target.dataset?.id;if(!id)return;execute(C.find(c=>c.CustomerID===id),'Manual approval');render()};
+$('#dl1').onclick=()=>save('nextgencrm_recommendations.csv',csv(queue().map(c=>({CustomerID:c.CustomerID,Cluster:c.Cluster,Segment:c.Segment,ChurnRisk:c.ChurnRisk,Score:c.Score.toFixed(1),TotalSpend:c.TotalSpend.toFixed(2),Recency:c.Recency,Action:c.Action,Priority:c.Priority}))));
+$('#dl2').onclick=()=>log.length&&save('nextgencrm_action_history.csv',csv(log));
+</script></body></html>
